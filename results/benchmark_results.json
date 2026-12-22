@@ -1,0 +1,292 @@
+{
+  "capture_file": "wikimedia_capture.ndjson",
+  "topic_status": {
+    "wikimedia.recentchange": "exists",
+    "wikimedia.dlq": "exists",
+    "wikimedia.window_metrics": "exists",
+    "wikimedia.anomalies": "exists"
+  },
+  "flink_job": {
+    "job_id": "69beb112352cf5eb23875e9498aba416",
+    "name": "streampulse-wiki-streaming",
+    "sql_submit_excerpt": [
+      "Flink SQL> ",
+      "Shutting down the session...",
+      "done."
+    ],
+    "checkpoints_before_restart": {
+      "completed": 4,
+      "failed": 1,
+      "restored": 0,
+      "latest_duration_ms": 36,
+      "latest_state_bytes": 40084,
+      "avg_duration_ms": 63,
+      "p95_duration_ms": 125.0,
+      "max_state_bytes": 40084
+    },
+    "checkpoints_after_restart": {
+      "completed": 6,
+      "failed": 3,
+      "restored": 1,
+      "latest_duration_ms": 31,
+      "latest_state_bytes": 45129,
+      "avg_duration_ms": 61,
+      "p95_duration_ms": 125.0,
+      "max_state_bytes": 45129
+    }
+  },
+  "producer": {
+    "batch_1": {
+      "input_events": 2000,
+      "injected_malformed": 10,
+      "injected_late": 10,
+      "sent_clean": 1990,
+      "sent_dlq": 10,
+      "dlq_reasons": {
+        "INVALID_JSON": 10
+      },
+      "delivered_acked": 2000,
+      "delivery_errors": 0,
+      "unflushed": 0,
+      "elapsed_s": 19.99,
+      "achieved_eps": 100.0
+    },
+    "batch_2_burst": {
+      "input_events": 1000,
+      "injected_malformed": 5,
+      "injected_late": 0,
+      "sent_clean": 995,
+      "sent_dlq": 5,
+      "dlq_reasons": {
+        "INVALID_JSON": 5
+      },
+      "delivered_acked": 1000,
+      "delivery_errors": 0,
+      "unflushed": 0,
+      "elapsed_s": 3.33,
+      "achieved_eps": 300.1
+    },
+    "total_sent_clean": 2985,
+    "total_sent_dlq": 15,
+    "total_injected_late": 10
+  },
+  "fault_recovery": {
+    "action": "docker restart sp-flink-tm",
+    "post_restart_state": "RUNNING",
+    "recovery_elapsed_s": 6.95,
+    "restored_checkpoints": 1
+  },
+  "kafka": {
+    "topic_offsets_total": {
+      "raw_events": 2985,
+      "dlq_events": 15,
+      "window_metrics": 3,
+      "anomalies": 9
+    },
+    "partition_distribution": {
+      "raw_events": {
+        "0": 653,
+        "1": 722,
+        "2": 1171,
+        "3": 439
+      },
+      "dlq_events": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 15
+      },
+      "window_metrics": {
+        "0": 3,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "anomalies": {
+        "0": 0,
+        "1": 3,
+        "2": 0,
+        "3": 6
+      }
+    },
+    "flink_consumer_group_lag": {
+      "topic": "wikimedia.recentchange",
+      "group_id": "flink-streampulse-v1",
+      "total_lag": 0,
+      "partitions": {
+        "0": {
+          "low": 0,
+          "high": 653,
+          "committed": 653,
+          "lag": 0
+        },
+        "1": {
+          "low": 0,
+          "high": 722,
+          "committed": 722,
+          "lag": 0
+        },
+        "2": {
+          "low": 0,
+          "high": 1171,
+          "committed": 1171,
+          "lag": 0
+        },
+        "3": {
+          "low": 0,
+          "high": 439,
+          "committed": 439,
+          "lag": 0
+        }
+      }
+    }
+  },
+  "anomaly_detection_latency": {
+    "count": 9,
+    "p50_ms": 0.0,
+    "p95_ms": 0.0,
+    "p99_ms": 0.0,
+    "max_ms": 0.0
+  },
+  "prometheus": {
+    "active_targets": [
+      {
+        "job": "flink_jobmanager",
+        "health": "up"
+      },
+      {
+        "job": "flink_taskmanager",
+        "health": "up"
+      }
+    ],
+    "flink_jobmanager_numRunningJobs": 1,
+    "flink_jobmanager_job_numberOfCompletedCheckpoints": 1,
+    "flink_taskmanager_job_task_operator_currentInputWatermark": 9
+  },
+  "iceberg": {
+    "bucket_status": "created",
+    "tables": {
+      "events_clean": {
+        "consumed_from_kafka": 2985,
+        "duplicates_dropped": 995,
+        "rows_committed": 1990,
+        "snapshot_count": 2,
+        "time_travel_check": {
+          "snapshot_1_id": "838769365449231069",
+          "snapshot_1_rows": 995,
+          "snapshot_2_id": "4698158173540853353",
+          "snapshot_2_rows": 1990
+        },
+        "schema_evolution": {
+          "cols_before": 14,
+          "cols_after": 15,
+          "added_column": "edit_severity",
+          "old_rows_still_readable": true
+        }
+      },
+      "wiki_window_metrics": {
+        "consumed_from_kafka": 3,
+        "duplicates_dropped": 0,
+        "rows_committed": 3,
+        "snapshot_count": 1
+      },
+      "anomalies": {
+        "consumed_from_kafka": 9,
+        "duplicates_dropped": 3,
+        "rows_committed": 6,
+        "snapshot_count": 1
+      },
+      "dlq_events": {
+        "consumed_from_kafka": 15,
+        "rows_committed": 15,
+        "snapshot_count": 1
+      }
+    },
+    "duckdb_iceberg_query": {
+      "events_clean_count": 1990,
+      "metadata_location": "s3://warehouse/streampulse/events_clean/metadata/00003-31f8a9db-7b71-4a77-9f57-91934a800ce3.metadata.json",
+      "top_wikis": [
+        {
+          "wiki": "commonswiki",
+          "edits": 675,
+          "bot_edits": 308.0,
+          "large_dels": 0.0,
+          "avg_lag_ms": 12.2
+        },
+        {
+          "wiki": "wikidatawiki",
+          "edits": 347,
+          "bot_edits": 8.0,
+          "large_dels": 0.0,
+          "avg_lag_ms": 119.6
+        },
+        {
+          "wiki": "enwiki",
+          "edits": 240,
+          "bot_edits": 20.0,
+          "large_dels": 1.0,
+          "avg_lag_ms": -10.0
+        },
+        {
+          "wiki": "enwiktionary",
+          "edits": 175,
+          "bot_edits": 171.0,
+          "large_dels": 0.0,
+          "avg_lag_ms": 75.7
+        },
+        {
+          "wiki": "frwiki",
+          "edits": 84,
+          "bot_edits": 14.0,
+          "large_dels": 0.0,
+          "avg_lag_ms": 168.4
+        },
+        {
+          "wiki": "kowikisource",
+          "edits": 58,
+          "bot_edits": 58.0,
+          "large_dels": 0.0,
+          "avg_lag_ms": -10.2
+        },
+        {
+          "wiki": "trwiktionary",
+          "edits": 38,
+          "bot_edits": 0.0,
+          "large_dels": 0.0,
+          "avg_lag_ms": 384.7
+        },
+        {
+          "wiki": "ukwiki",
+          "edits": 33,
+          "bot_edits": 0.0,
+          "large_dels": 0.0,
+          "avg_lag_ms": -10.0
+        },
+        {
+          "wiki": "mgwiktionary",
+          "edits": 32,
+          "bot_edits": 32.0,
+          "large_dels": 0.0,
+          "avg_lag_ms": -10.0
+        },
+        {
+          "wiki": "dewiki",
+          "edits": 27,
+          "bot_edits": 0.0,
+          "large_dels": 0.0,
+          "avg_lag_ms": -9.9
+        }
+      ]
+    }
+  },
+  "reconciliation": {
+    "produced_clean": 2985,
+    "kafka_raw_events": 2985,
+    "iceberg_events_clean": 1990,
+    "produced_dlq": 15,
+    "kafka_dlq_events": 15,
+    "iceberg_dlq_events": 15,
+    "zero_event_loss_raw_to_kafka": true,
+    "zero_event_loss_dlq_to_iceberg": true
+  }
+}

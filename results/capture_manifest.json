@@ -1,0 +1,9 @@
+{
+  "source_url": "https://stream.wikimedia.org/v2/stream/recentchange",
+  "out_path": "data/raw/wikimedia_capture.ndjson",
+  "events_captured": 2082,
+  "malformed_skipped": 0,
+  "elapsed_s": 60.06,
+  "avg_eps": 34.67,
+  "bytes": 3134722
+}

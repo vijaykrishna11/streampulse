@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: flink_jobmanager
+    static_configs:
+      - targets: ["jobmanager:9249"]
+
+  - job_name: flink_taskmanager
+    static_configs:
+      - targets: ["taskmanager:9250"]

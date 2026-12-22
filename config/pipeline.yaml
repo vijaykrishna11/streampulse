@@ -1,0 +1,37 @@
+seed: 20261222
+
+kafka:
+  bootstrap_servers: "localhost:29092"
+  internal_bootstrap_servers: "kafka:9092"
+  topics:
+    raw_events: "wikimedia.recentchange"
+    dlq_events: "wikimedia.dlq"
+    window_metrics: "wikimedia.window_metrics"
+    anomalies: "wikimedia.anomalies"
+  partitions: 4
+  replication_factor: 1
+
+wikimedia:
+  sse_url: "https://stream.wikimedia.org/v2/stream/recentchange"
+  user_agent: "StreamPulse/0.1 (https://github.com/vijaykrishna11; educational streaming benchmark)"
+  capture_seconds: 90
+  capture_max_events: 4000
+  inject_malformed_every: 200
+  inject_late_every: 100
+  late_delay_seconds: 15
+
+iceberg:
+  catalog_uri: "http://localhost:8181"
+  warehouse: "s3://warehouse/"
+  s3_endpoint: "http://localhost:9000"
+  s3_access_key: "minioadmin"
+  s3_secret_key: "minioadmin"
+  namespace: "streampulse"
+
+flink:
+  rest_url: "http://localhost:8081"
+  prometheus_url: "http://localhost:9090"
+
+benchmark:
+  burst_rate_eps: 500
+  burst_events: 3000
