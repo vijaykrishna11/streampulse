@@ -110,6 +110,8 @@ def _build_readme(cap: dict[str, Any], bench: dict[str, Any]) -> str:
 
     return f"""# StreamPulse
 
+[![CI](https://github.com/vijaykrishna11/streampulse/actions/workflows/ci.yml/badge.svg)](https://github.com/vijaykrishna11/streampulse/actions/workflows/ci.yml)
+
 Real-time event streaming lakehouse built end-to-end with **$0 budget**, zero paid accounts, and zero credit cards on local Docker Compose:
 
 **Wikimedia EventStreams (live global edits)** → **Schema Validator + DLQ** → **Apache Kafka 3.9 (KRaft, 4 partitions)** → **Apache Flink 1.20 SQL** (event-time watermarks, 30s tumbling windows, checkpointing, anomaly detection) → **Apache Iceberg REST Catalog + RustFS (S3-compatible)** → **DuckDB `iceberg_scan` + Prometheus**
