@@ -1,31 +1,60 @@
-<!-- Portfolio visual header: insert at top of README.md, above existing title. Keep existing content below. -->
-![StreamPulse](docs/assets/banner.svg)
+![StreamPulse — paper boats carrying glowing edits down a woodblock river, past watermills, into a frozen lakehouse (illustration)](docs/assets/hero-illustration.png)
+
+*Hero image is an illustration created for this project, not a screenshot.*
 
 # StreamPulse
 
-[![CI](https://github.com/vijaykrishna11/streampulse/actions/workflows/ci.yml/badge.svg)](https://github.com/vijaykrishna11/streampulse/actions/workflows/ci.yml)
+### Every Wikipedia edit on Earth, floated home — none lost.
 
-Real-time event streaming lakehouse built end-to-end with **$0 budget**, zero paid accounts, and zero credit cards on local Docker Compose:
+[▶ Take the interactive river tour](docs/walkthrough.html) · [Benchmark results](results/benchmark_results.json)
 
-**Wikimedia EventStreams (live global edits)** → **Schema Validator + DLQ** → **Apache Kafka 3.9 (KRaft, 4 partitions)** → **Apache Flink 1.20 SQL** (event-time watermarks, 30s tumbling windows, checkpointing, anomaly detection) → **Apache Iceberg REST Catalog + RustFS (S3-compatible)** → **DuckDB `iceberg_scan` + Prometheus**
+![Animated river — paper boats carrying edits flow through the Kafka and Flink watermills into the Iceberg lakehouse](docs/assets/scene.svg)
 
-```mermaid
-flowchart LR
-  WM[Wikimedia SSE<br/>live edits capture] --> VAL[Validator + Producer<br/>acks=all, idempotent]
-  VAL -->|valid, key=wiki| K1[Kafka: wikimedia.recentchange<br/>4 partitions]
-  VAL -->|invalid JSON/schema| DLQ[Kafka: wikimedia.dlq]
-  K1 --> FL[Flink 1.20 SQL<br/>watermarks 5s, EXACTLY_ONCE<br/>5s checkpoints]
-  FL -->|30s tumbling windows| KW[Kafka: wikimedia.window_metrics]
-  FL -->|large deletions| KA[Kafka: wikimedia.anomalies]
-  K1 & KW & KA & DLQ --> SINK[PyIceberg Sink<br/>dedup + snapshots + schema evo]
-  SINK --> ICE[(Apache Iceberg<br/>REST + RustFS S3)]
-  ICE --> DDB[DuckDB iceberg_scan]
-  FL -. metrics .-> PROM[Prometheus]
+## The river, in plain words
+
+Wikipedia is edited live, all day, everywhere — a river that never stops. StreamPulse launches a little paper boat for every edit and floats it through a working water system:
+
+- **The spring** — Wikimedia EventStreams, captured live (34.67 events/s in the documented capture; 2,082 live events).
+- **The sieve** — a schema validator; malformed events are diverted to a dead-letter queue instead of poisoning the river.
+- **The first watermill (Kafka)** — Kafka 3.9 in KRaft mode, 4 partitions, idempotent producer, `acks=all`.
+- **The second watermill (Flink)** — Flink 1.20 SQL with watermarks and 30-second tumbling windows.
+- **The frozen lake (Iceberg)** — a PyIceberg sink with deduplication, snapshots and schema evolution, readable back through DuckDB `iceberg_scan`, watched by Prometheus.
+
+Then it does the part most demos skip: it **proves nothing was lost, duplicated or silently dropped** — on a $0 local stack.
+
+## The tally at the lake
+
+| Check | Result |
+|---|---|
+| Events sent in the replay tally | **2,985** |
+| Committed to the lakehouse | **1,990** |
+| Duplicates recognised and deduplicated | **995** |
+| Unique events lost | **0** |
+| Snapshot rows | 995 → 1,990 |
+| Recovery time | **6.95s** |
+| Burst replay | 300/s |
+| Cost | $0 — single-laptop Docker |
+
+2,985 sent = 1,990 committed + 995 duplicates. The arithmetic closes, which is the whole point: every boat is accounted for.
+
+## Try it
+
+```bash
+make setup && make up && make capture && make benchmark && make test
 ```
 
-> **Why RustFS instead of MinIO?** MinIO archived its community edition and removed Docker Hub images (`pull access denied`) in September 2026. This stack uses **RustFS** (`rustfs/rustfs:latest`), an open-source Apache-2.0 S3-compatible drop-in replacement.
+Full numbers: [results/benchmark_results.json](results/benchmark_results.json)
+
+## Honest limitations
+
+This is a **single-laptop Docker Compose** stack — it does not prove multi-AZ high availability or 500k msg/s. Timestamps are rebased for deterministic replay, and credentials are local-dev only. The river is real; the ocean-scale claims are deliberately not made.
+
+## Links
+
+[Benchmark results](results/benchmark_results.json) · [Interactive walkthrough](docs/walkthrough.html)
 
 ---
+*Hero and scene are illustrations created for this project. Numbers are from this repo's documented benchmark results; full technical detail remains in this repo's docs/results and git history.*
 
 ## Verified Live Run Results
 
@@ -90,3 +119,8 @@ make down         # stop containers and clean volumes
 - **Replayed timestamps:** For deterministic Flink watermark benchmarking on a captured 60-second real Wikimedia snapshot, event timestamps are rebased to current UTC while keeping real edit payloads, wikis, byte deltas, and bot flags intact.
 - **Not managed cloud platforms:** This uses open-source Apache Kafka, Apache Flink, and Apache Iceberg — not AWS MSK/EMR, Confluent Cloud, Snowflake, or Databricks Unity Catalog.
 - **Local dev credentials only:** `minioadmin/minioadmin` is strictly for local isolated Docker networking.
+
+## Additional links (preserved from previous README)
+
+- <https://github.com/vijaykrishna11/streampulse/actions/workflows/ci.yml>
+- <https://github.com/vijaykrishna11/streampulse/actions/workflows/ci.yml/badge.svg>
